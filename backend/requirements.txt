@@ -1,0 +1,50 @@
+# Campus Pal Backend Dependencies
+# AMD Open Source Software Stack
+
+# === AMD OSS: PyTorch (ROCm-Compatible) ===
+# GPU acceleration via AMD ROCm when available
+# https://pytorch.org/get-started/locally/#amd-rocm
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+
+# === Web Framework ===
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# === AMD OSS: Multi-Agent AI (LangGraph + LangChain) ===
+langgraph==0.0.26
+langchain==0.1.10
+langchain-core==0.1.25
+langsmith==0.0.87
+
+# === Database ===
+sqlalchemy[asyncio]==2.0.25
+asyncpg==0.29.0
+psycopg2-binary==2.9.9
+redis==5.0.1
+
+# === HTTP Client ===
+httpx==0.26.0
+
+# === System Monitoring (for health metrics) ===
+psutil==7.2.1
+
+# === Vector Store (AMD OSS: ChromaDB) ===
+chromadb==0.4.22
+
+# === Utilities ===
+pydantic==2.5.3
+python-dotenv==1.0.0
+pyyaml==6.0.1
+
+# === AMD OSS Notes ===
+# 1. PyTorch: Use ROCm build for AMD GPU acceleration
+#    Install: pip install torch --index-url https://download.pytorch.org/whl/rocm5.7
+#
+# 2. ONNX Runtime: For Edge layer (AMD Ryzen optimization)
+#    See: edge/requirements.txt
+#
+# 3. ROCm Stack: Compute layer uses rocm/pytorch Docker image
+#    See: compute/Dockerfile

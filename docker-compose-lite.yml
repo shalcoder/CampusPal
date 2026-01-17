@@ -1,0 +1,114 @@
+version: "3.8"
+
+services:
+  # === AMD EPYC BACKEND (Control Plane) ===
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: campus_pal_backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      - POSTGRES_HOST=${POSTGRES_HOST}
+      - POSTGRES_PORT=${POSTGRES_PORT}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - CHROMA_HOST=${CHROMA_HOST}
+      - CHROMA_PORT=${CHROMA_PORT}
+      - COMPUTE_HOST=compute
+      - COMPUTE_PORT=8002
+      - EDGE_HOST=edge
+      - EDGE_PORT=8001
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    depends_on:
+      - postgres
+      - redis
+      - chroma
+    networks:
+      - campus_pal_network
+    restart: unless-stopped
+
+  # === AMD RYZEN EDGE (Vision & Inference) ===
+  edge:
+    build:
+      context: ./edge
+      dockerfile: Dockerfile
+    container_name: campus_pal_edge
+    ports:
+      - "${EDGE_PORT:-8001}:8001"
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ONNX_EXECUTION_PROVIDERS=CPUExecutionProvider
+    networks:
+      - campus_pal_network
+    restart: unless-stopped
+
+  # === FRONTEND ===
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: campus_pal_frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      - VITE_BACKEND_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - campus_pal_network
+    restart: unless-stopped
+
+  # === POSTGRESQL DATABASE ===
+  postgres:
+    image: postgres:15-alpine
+    container_name: campus_pal_postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - campus_pal_network
+    restart: unless-stopped
+
+  # === REDIS CACHE ===
+  redis:
+    image: redis:7-alpine
+    container_name: campus_pal_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - campus_pal_network
+    restart: unless-stopped
+
+  # === CHROMA VECTOR DB ===
+  chroma:
+    image: chromadb/chroma:latest
+    container_name: campus_pal_chroma
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+    networks:
+      - campus_pal_network
+    restart: unless-stopped
+
+networks:
+  campus_pal_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  chroma_data:
