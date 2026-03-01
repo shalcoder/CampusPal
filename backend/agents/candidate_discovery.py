@@ -6,9 +6,13 @@ import logging
 from typing import Dict, Any, List
 import sys
 import os
+import json
+import uuid
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from shared.schemas import Candidate, DecisionCategory
+from agents.llm_client import get_llm
+from langchain_core.messages import SystemMessage, HumanMessage
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +29,13 @@ class CandidateDiscoveryAgent:
         logger.info(f"Discovering candidates for category: {category}")
         
         # In production, this would call MCP tools or external APIs
-        # For demo, we'll generate mock candidates
-        candidates = await self._get_mock_candidates(category)
+        # For our dynamic setup, we'll try to generate candidates using the LLM
+        candidates = await self._discover_candidates(category, state)
+        
+        # Fallback to mock if generation fails
+        if not candidates:
+            logger.warning("Dynamic generation failed, falling back to mock candidates")
+            candidates = await self._get_mock_candidates(category)
         
         logger.info(f"Discovered {len(candidates)} candidates")
         
@@ -34,105 +43,170 @@ class CandidateDiscoveryAgent:
             "raw_candidates": candidates
         }
     
+    async def _discover_candidates(self, category: DecisionCategory, state: Dict[str, Any]) -> List[Candidate]:
+        """Use LLM to dynamically generate realistic candidates"""
+        llm = get_llm()
+        if not llm:
+            return []
+            
+        prefs = state.get("user_preferences")
+        context_str = f"Interests: {prefs.interests if prefs else 'General'}"
+        
+        system_prompt = f"""
+You are an expert AI educational advisor.
+Create 3 realistic, high-quality candidates for a {category.value} based on the user's context.
+Respond ONLY with a valid JSON array of objects.
+Do NOT wrap the JSON in markdown code blocks like ```json ... ```. Just return the raw JSON array.
+Each object MUST have these EXACT keys:
+- "name": string (the title)
+- "description": string (short overview)
+- "url": string (a realistic URL)
+- "time_commitment_hours": float
+- "cost_usd": float
+- "difficulty_level": integer 1-5
+- "rating": float 1.0-5.0
+- "target_skills": array of strings
+- "features": array of strings
+"""
+        user_prompt = f"User Context:\n{context_str}\n\nGenerate 3 {category.value} candidates."
+        
+        try:
+            logger.info("Calling LLM for dynamic candidate generation...")
+            messages = [
+                SystemMessage(content=system_prompt),
+                HumanMessage(content=user_prompt)
+            ]
+            
+            response = await llm.ainvoke(messages)
+            content = response.content.strip()
+            
+            # Clean up potential markdown formatting from LLM
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+                
+            raw_candidates = json.loads(content)
+            
+            candidates = []
+            for item in raw_candidates:
+                candidates.append(Candidate(
+                    id=f"{category.value}_{uuid.uuid4().hex[:8]}",
+                    name=item.get("name", "Generated Option"),
+                    category=category,
+                    description=item.get("description", ""),
+                    url=item.get("url", "#"),
+                    time_commitment_hours=float(item.get("time_commitment_hours", 10.0)),
+                    cost_usd=float(item.get("cost_usd", 0.0)),
+                    difficulty_level=int(item.get("difficulty_level", 3)),
+                    rating=float(item.get("rating", 4.0)),
+                    target_skills=item.get("target_skills", []),
+                    features=item.get("features", []),
+                    is_active=True
+                ))
+            return candidates
+        except Exception as e:
+            logger.error(f"Error parsing LLM candidates: {e}")
+            return []
+            
     async def _get_mock_candidates(self, category: DecisionCategory) -> List[Candidate]:
-        """Generate mock candidates for demo"""
-        if category == DecisionCategory.FOOD:
+        """Generate mock educational candidates for demo"""
+        if category == DecisionCategory.COURSE:
             return [
                 Candidate(
-                    id="food_1",
-                    name="Campus Café",
+                    id="course_1",
+                    name="Advanced Deep Learning with PyTorch",
                     category=category,
-                    description="Cozy café with vegan options",
-                    location={"lat": 37.7749, "lng": -122.4194},
-                    distance_km=0.5,
-                    price_level=2,
+                    description="Master ROCm and PyTorch optimization for AMD Instinct GPUs.",
+                    url="https://coursera.org/advanced-dl",
+                    time_commitment_hours=40.0,
+                    cost_usd=49,
+                    difficulty_level=4,
+                    rating=4.8,
+                    target_skills=["PyTorch", "ROCm", "Deep Learning", "Tensor Ops"],
+                    features=["Video Lectures", "Lab Assignments", "Certificate"],
+                    is_active=True
+                ),
+                Candidate(
+                    id="course_2",
+                    name="Introduction to Machine Learning",
+                    category=category,
+                    description="Fundamentals of ML using Python and scikit-learn.",
+                    url="https://edx.org/intro-ml",
+                    time_commitment_hours=20.0,
+                    cost_usd=0,
+                    difficulty_level=2,
                     rating=4.5,
-                    estimated_time_minutes=10,
-                    features=["vegan", "wifi", "outdoor seating"],
-                    is_open=True
+                    target_skills=["Python", "scikit-learn", "Data Science"],
+                    features=["Free Audit", "Self-paced", "Beginner Friendly"],
+                    is_active=True
                 ),
                 Candidate(
-                    id="food_2",
-                    name="Main Canteen",
+                    id="course_3",
+                    name="ONNX Runtime for Edge Devices",
                     category=category,
-                    description="Large student canteen with variety",
-                    location={"lat": 37.7750, "lng": -122.4195},
-                    distance_km=0.3,
-                    price_level=1,
-                    rating=4.0,
-                    estimated_time_minutes=15,
-                    features=["budget-friendly", "variety", "quick service"],
-                    is_open=True
-                ),
-                Candidate(
-                    id="food_3",
-                    name="Artisan Pizza",
-                    category=category,
-                    description="Wood-fired pizzas",
-                    location={"lat": 37.7748, "lng": -122.4196},
-                    distance_km=0.8,
-                    price_level=3,
+                    description="Deploying efficient AI models to AMD Ryzen Edge processors.",
+                    url="https://udacity.com/onnx-edge",
+                    time_commitment_hours=15.0,
+                    cost_usd=199,
+                    difficulty_level=3,
                     rating=4.7,
-                    estimated_time_minutes=20,
-                    features=["italian", "gourmet", "takeaway"],
-                    is_open=True
-                ),
-                Candidate(
-                    id="food_4",
-                    name="Healthy Bowl Bar",
-                    category=category,
-                    description="Fresh salads and grain bowls",
-                    location={"lat": 37.7751, "lng": -122.4193},
-                    distance_km=0.4,
-                    price_level=3,
-                    rating=4.6,
-                    estimated_time_minutes=12,
-                    features=["healthy", "vegetarian", "gluten-free"],
-                    is_open=True
-                ),
-                Candidate(
-                    id="food_5",
-                    name="Burger Shack",
-                    category=category,
-                    description="Classic burgers and fries",
-                    location={"lat": 37.7747, "lng": -122.4197},
-                    distance_km=1.2,
-                    price_level=2,
-                    rating=4.2,
-                    estimated_time_minutes=25,
-                    features=["burgers", "casual", "quick"],
-                    is_open=True
+                    target_skills=["ONNX", "Edge AI", "Model Quantization"],
+                    features=["Industry Project", "Mentorship"],
+                    is_active=True
                 ),
             ]
         
-        elif category == DecisionCategory.EVENT:
+        elif category == DecisionCategory.PROJECT:
             return [
                 Candidate(
-                    id="event_1",
-                    name="Tech Talk: AI in Education",
+                    id="proj_1",
+                    name="Build a Multi-Agent LLM Orchestrator",
                     category=category,
-                    description="Guest speaker from Google AI",
-                    location={"lat": 37.7752, "lng": -122.4192},
-                    distance_km=0.6,
-                    price_level=1,
-                    rating=4.8,
-                    estimated_time_minutes=15,
-                    features=["tech", "educational", "free"],
-                    is_open=True
+                    description="Hands-on open source contribution to a LangGraph-based system.",
+                    url="https://github.com/example/multi-agent",
+                    time_commitment_hours=25.0,
+                    cost_usd=0,
+                    difficulty_level=4,
+                    rating=4.9,
+                    target_skills=["LangGraph", "Python", "Llama 3.1", "System Architecture"],
+                    features=["Open Source", "Portfolio Builder", "Collaborative"],
+                    is_active=True
                 ),
                 Candidate(
-                    id="event_2",
-                    name="Live Music Night",
+                    id="proj_2",
+                    name="Webcam Focus Tracker (Computer Vision)",
                     category=category,
-                    description="Student band performances",
-                    location={"lat": 37.7753, "lng": -122.4191},
-                    distance_km=0.9,
-                    price_level=2,
-                    rating=4.3,
-                    estimated_time_minutes=20,
-                    features=["music", "entertainment", "social"],
-                    is_open=True
+                    description="Build an ONNX-based app to track study focus via webcam.",
+                    url="https://github.com/example/focus-tracker",
+                    time_commitment_hours=10.0,
+                    cost_usd=0,
+                    difficulty_level=3,
+                    rating=4.6,
+                    target_skills=["OpenCV", "ONNX", "JavaScript"],
+                    features=["Quick Project", "Visual Feedback"],
+                    is_active=True
                 ),
+            ]
+            
+        elif category == DecisionCategory.WORKSHOP:
+            return [
+                Candidate(
+                    id="workshop_1",
+                    name="AMD Slingshot Hackathon Readiness",
+                    category=category,
+                    description="Weekend bootcamp preparing teams for the AMD hackathon.",
+                    url="https://amdslingshot.in/bootcamp",
+                    time_commitment_hours=12.0,
+                    cost_usd=0,
+                    difficulty_level=3,
+                    rating=4.9,
+                    target_skills=["Ideation", "Pitching", "AMD Stack Overview"],
+                    features=["Live Mentors", "Networking", "Intensive"],
+                    is_active=True
+                )
             ]
         
         else:
@@ -140,13 +214,14 @@ class CandidateDiscoveryAgent:
             return [
                 Candidate(
                     id="generic_1",
-                    name=f"Option 1",
+                    name=f"Intro to {category.value.title()}",
                     category=category,
-                    description="A good option",
-                    distance_km=0.5,
-                    price_level=2,
+                    description="A foundational exploration of topic.",
+                    time_commitment_hours=10.0,
+                    cost_usd=20,
+                    difficulty_level=2,
                     rating=4.0,
-                    estimated_time_minutes=15,
-                    is_open=True
+                    target_skills=["Fundamentals"],
+                    is_active=True
                 )
             ]

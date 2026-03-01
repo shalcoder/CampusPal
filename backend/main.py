@@ -31,6 +31,8 @@ from shared.schemas import (
 # Import agents
 from agents.orchestrator import AgentOrchestrator
 from database.db import get_db, init_db
+from database.models import User, UserPreferenceModel, UserFeedbackModel
+from sqlalchemy import select
 
 # Configure logging
 logging.basicConfig(
@@ -113,7 +115,8 @@ async def check_service_health(url: str) -> bool:
             response = await client.get(url, timeout=5.0)
             return response.status_code == 200
     except Exception as e:
-        logger.warning(f"Health check failed for {url}: {e}")
+        # Lower log level to debug to avoid spamming the console when services are intentionally offline
+        logger.debug(f"Health check failed for {url}: {e}")
         return False
 
 
@@ -166,11 +169,18 @@ async def submit_feedback(
         logger.info(f"Feedback received for decision {feedback.decision_id}")
         
         # Store feedback in database
-        # This would trigger n8n workflow for retraining
+        db_feedback = UserFeedbackModel(
+            decision_id=feedback.decision_id,
+            user_id=feedback.user_id,
+            rating=feedback.rating,
+            comments=feedback.comments
+        )
+        db.add(db_feedback)
+        await db.commit()
         
         return {
             "status": "success",
-            "message": "Feedback recorded"
+            "message": "Feedback recorded in database"
         }
     
     except Exception as e:
@@ -186,7 +196,21 @@ async def get_user_preferences(
     """Get user preferences"""
     try:
         # Fetch from database
-        # Mock for now
+        query = select(UserPreferenceModel).where(UserPreferenceModel.user_id == user_id)
+        result = await db.execute(query)
+        db_prefs = result.scalar_one_or_none()
+        
+        if db_prefs:
+            return UserPreferences(
+                user_id=user_id,
+                dietary_restrictions=db_prefs.dietary_restrictions or [],
+                interests=db_prefs.interests or [],
+                accessibility_needs=db_prefs.accessibility_needs or [],
+                preferred_cuisines=db_prefs.preferred_cuisines or [],
+                learning_style=db_prefs.learning_style
+            )
+            
+        # If no preferences exist, return empty
         return UserPreferences(
             user_id=user_id,
             dietary_restrictions=[],
@@ -208,12 +232,39 @@ async def update_user_preferences(
 ):
     """Update user preferences"""
     try:
-        # Update in database
-        logger.info(f"Updated preferences for user {user_id}")
+        # Check if user exists, if not create them (for demo purposes)
+        # In a real app, User creation happens at signup
+        user_query = select(User).where(User.id == user_id)
+        result = await db.execute(user_query)
+        user = result.scalar_one_or_none()
+        
+        if not user:
+            user = User(id=user_id, name="Demo User", email=f"{user_id}@example.com")
+            db.add(user)
+            await db.commit()
+            
+        # Update or create preferences
+        pref_query = select(UserPreferenceModel).where(UserPreferenceModel.user_id == user_id)
+        result = await db.execute(pref_query)
+        db_prefs = result.scalar_one_or_none()
+        
+        if not db_prefs:
+            db_prefs = UserPreferenceModel(user_id=user_id)
+            db.add(db_prefs)
+            
+        db_prefs.dietary_restrictions = preferences.dietary_restrictions
+        db_prefs.interests = preferences.interests
+        db_prefs.accessibility_needs = preferences.accessibility_needs
+        db_prefs.preferred_cuisines = preferences.preferred_cuisines
+        if hasattr(preferences, 'learning_style'):
+            db_prefs.learning_style = preferences.learning_style
+            
+        await db.commit()
+        logger.info(f"Updated preferences in DB for user {user_id}")
         
         return {
             "status": "success",
-            "message": "Preferences updated"
+            "message": "Preferences updated in database"
         }
     
     except Exception as e:

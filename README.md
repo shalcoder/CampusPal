@@ -1,133 +1,80 @@
-# Campus Pal 🎓
+# Hackathon Idea Submission: Skill-Sync
 
-**AI-Powered Decision-Making System for Campus Life**
-
-Built on AMD's Heterogeneous AI Stack: Ryzen Edge → EPYC Backend → Instinct GPU (ROCm-Ready)
-
----
-
-## 🚀 Quick Start
-
-```bash
-# View live system status
-http://localhost:3000/system-status
-
-# Start the application
-docker-compose up -d
-```
+**Theme Category:** Smart Education & AI Upskilling  
+**Project Name:** Skill-Sync (AMD Cyber-Edition)
 
 ---
 
-## 🎯 AMD Heterogeneous Architecture
+## 1. The Core Problem: The "Tutorial Bubble"
 
-Campus Pal is designed for **real-world deployment**, not lab-only demos:
+The internet has democratized education, but it has created a massive optimization problem: **The Paradox of Choice**.
+When a student or developer wants to learn a new skill (e.g., "Advanced System Design"), they are bombarded with:
 
-- ✅ **PyTorch (AMD OSS)** - Running NOW on EPYC CPUs
-- ✅ **ROCm-Compatible** - GPU acceleration activates automatically with AMD Instinct
-- ✅ **ONNX Runtime** - Edge inference on AMD Ryzen
-- ✅ **Production-Grade Fallback** - Works everywhere, accelerates where possible
+- 10+ identical Coursera courses.
+- 500+ YouTube videos ranging from 1 minute to 10 hours.
+- Dozens of expensive bootcamps pushing aggressive marketing.
 
-> "Designed for heterogeneous availability, not guaranteed accelerators." - AMD's real-world AI philosophy
-
----
-
-## 📚 Documentation
-
-- **[AMD_HETEROGENEOUS.md](docs/AMD_HETEROGENEOUS.md)** - Why our architecture aligns with AMD's strategy ⭐
-- **[AMD_OSS.md](docs/AMD_OSS.md)** - Complete AMD Open Source Software integration
-- **[AMD_OSS_QUICK.md](docs/AMD_OSS_QUICK.md)** - Quick reference for demos
-- **[DEMO_GUIDE.md](docs/DEMO_GUIDE.md)** - Complete judge walkthrough
-- **[SYSTEM_STATUS.md](docs/SYSTEM_STATUS.md)** - What's real vs fallback
-- **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** - System architecture details
-- **[QUICKSTART.md](docs/QUICKSTART.md)** - Setup and deployment guide
+Current "AI Counselors" are just raw LLM text generators that hallucinate links, ignore the user's actual budget, disregard how much time the user actually has in a week, and fail to filter by learning format (Visual vs. Kinesthetic).
+This leads to high drop-out rates, wasted money, and the infamous "Tutorial Hell."
 
 ---
 
-## 🎯 Key Features
+## 2. Our Unique Solution: Constraint-Driven Multi-Agent Orchestration
 
-- **Multi-Agent AI System** - 8 specialized agents with LangGraph orchestration
-- **AMD Stack** - PyTorch (ROCm-ready) + ONNX Runtime + Heterogeneous compute
-- **Explainable AI** - Full transparency on every recommendation
-- **Real-Time Processing** - Live metrics with 2-second updates
-- **Privacy-First** - Local processing where possible
-- **Honest Status** - Shows CPU/GPU mode transparently
+**Skill-Sync is not an LLM wrapper.** It is a deterministic, multi-agent recommendation engine disguised as a hardcore Cyberpunk "Compute Node Selector."
 
----
+**How it uniquely solves the problem:**
 
-## 🏗️ Heterogeneous Architecture
-
-```
-Edge Layer (AMD Ryzen)    →  ONNX Runtime for inference
-Backend Layer (AMD EPYC)  →  PyTorch + multi-agent orchestration  
-Compute Layer (Instinct)  →  PyTorch ROCm (activates with GPU)
-Database (PostgreSQL)     →  Persistence layer
-Automation (n8n)          →  Workflow orchestration
-```
-
-**Current State**: PyTorch active on EPYC CPU  
-**With AMD Instinct GPU**: Same code, 20-50x faster  
-**No Code Changes**: Automatic ROCm detection
+1. **Hard Mathematical Filtering First:** Before the AI ever "thinks", we use PyTorch-driven logic to instantly cull the dataset of 1,000+ courses. If the user's budget is $50, our engine physically removes any $100 course from the context window.
+2. **LangGraph Multi-Agent Debate:** We use specialized sub-agents:
+   - **Scout Agent:** Finds the raw data.
+   - **Filter Agent:** Enforces the strict math (Budget, Time, Ratings).
+   - **Format Agent:** Checks if the course matches the user's cognitive style (Visual vs. Auditory).
+   - **Judge Agent:** Makes the final decision and writes the detailed "Explanation Telemetry" for _why_ it was selected.
+3. **Transparent "Telemetry" Feedback:** Instead of just saying "Take this course," the UI acts as a system console, showing exactly the LLM weight vector, constraint satisfaction matrix, and any identified trade-offs.
 
 ---
 
-## 🖥️ Live Monitoring
+## 3. How We Utilize & Supercharge AMD Hardware (The Winning Factor)
 
-Visit `/system-status` to see:
-- ✅ Real-time AMD hardware status (CPU/GPU mode)
-- ✅ Live agent execution traces with actual timing
-- ✅ PyTorch device detection (CPU vs ROCm GPU)
-- ✅ System performance metrics (updates every 2s)
-- ✅ Honest fallback indicators
+Our entire backend and frontend architecture is explicitly designed to harness the power of **AMD's comprehensive silicon ecosystem**, from the cloud to the edge:
 
----
+### A. AMD Instinct™ MI-Series GPUs & ROCm™ (The Brain)
 
-## 💻 Tech Stack (AMD Open Source Software)
+We leverage **AMD ROCm™ (Radeon Open Compute)** to run our local Small Language Models (SLMs - like Llama 3 8B via Ollama) and our PyTorch tensor math.
 
-**AMD OSS**:  
-- **PyTorch** (ROCm-compatible) - Active NOW
-- **ONNX Runtime** (AMD-optimized) - Edge layer
-- **ROCm** (GPU acceleration) - Architecture-ready
+- **Why it's crucial:** Passing thousands of course parameters into a multi-agent setup requires immense parallel token generation. ROCm allows us to run these Llama models locally and securely without relying on rate-limited, expensive external APIs like OpenAI. Our PyTorch filtering mechanism utilizes the raw matrix multiplication power of the MI-series accelerators to calculate "Skill-ROI" vectors instantly.
 
-**Framework**:  
-- **Frontend**: React + TypeScript + Vite + Framer Motion  
-- **Backend**: FastAPI + LangGraph + PostgreSQL + Redis  
-- **Edge**: ONNX Runtime on AMD Ryzen  
-- **Compute**: PyTorch with ROCm on AMD Instinct
+### B. AMD EPYC™ Server Processors (The Spine)
+
+Our Python FastAPI backend is heavily asynchronous. We use LangGraph for multi-agent workflows which creates massive concurrent node branching.
+
+- **Why it's crucial:** High-core-count **AMD EPYC processors** are built exactly for this type of heavily multi-threaded, concurrent I/O task. While the GPUs handle the token generation, the EPYC CPUs manage the multi-agent graph state routing, the vector database queries, and the telemetry logging concurrently without blocking the event loop.
+
+### C. AMD Ryzen™ AI (The Edge / Client)
+
+Our hardcore React frontend is highly interactive. We are actively designing the client-side architecture to offload dynamic UI rendering and future telemetry features (like webcam "Focus Tracking" during study sessions) directly to the user's **AMD Ryzen AI NPU**.
+
+- **Why it's crucial:** By pushing edge compute to the NPU, we ensure the "Cyber UI" runs at a flawless 60FPS while keeping the student's laptop battery life intact during long study sessions.
 
 ---
 
-## 📦 Services
+## 4. Market Impact & Feasibility
 
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000  
-- **System Status**: http://localhost:3000/system-status
-- **API Docs**: http://localhost:8000/docs
+**Impact:**
 
----
+- **Financial:** Saves students hundreds of dollars by mathematically preventing them from buying redundant or overpriced material.
+- **Temporal:** Saves hours of "searching" by instantly providing the highest-ROI learning path.
+- **Mental Health:** Reduces the overwhelm and anxiety of the "Tutorial Bubble."
 
-## 🎓 Built For AMD Slingshot
+**Feasibility:**
 
-**Why This Aligns with AMD**:
-1. ✅ Uses AMD's official open-source AI stack (PyTorch, ONNX, ROCm)
-2. ✅ Heterogeneous architecture (CPU + GPU flexibility)
-3. ✅ Production-ready (graceful degradation)
-4. ✅ No vendor lock-in (open standards)
-5. ✅ Real-world deployable (works today, accelerates with GPU)
+- The solution is fully scoped and built using established open-source stacks (React, FastAPI, LangGraph, PyTorch).
+- By leveraging **AMD ROCm / Local LLMs**, our operational costs scale horizontally and remain pennies on the dollar compared to relying on proprietary closed-source AI APIs.
+- The unique "Cyberpunk / Telemetry" UI targets Gen-Z developers and tech enthusiasts, creating an immediate, viral brand identity that stands out from generic "friendly blue" EdTech corporate shells.
 
 ---
 
-## 🚀 Performance Tiers
+## Conclusion
 
-| Deployment | Hardware | Performance | Cost |
-|------------|----------|-------------|------|
-| **Edge-Only** | Ryzen | Good | $ |
-| **Edge + Backend** | Ryzen + EPYC CPU | Better | $$ |
-| **Full Stack** | Ryzen + EPYC + Instinct | Best (20-50x) | $$$ |
-
-**All run the same code. GPU is an upgrade, not a requirement.**
-
----
-
-For detailed documentation, see the `/docs` folder.
-
-**Status**: ✅ Production-Ready • ✅ AMD OSS Active • ✅ ROCm-Compatible
+Skill-Sync fundamentally shifts EdTech from a "Search" problem to a "Deterministic Optimization" problem. By mathematically enforcing user constraints, orchestrating intelligent multi-agent debate, and powering the entire stack via **AMD EPYC + Instinct + ROCm**, we don't just recommend a course; we compute the optimal path to success.

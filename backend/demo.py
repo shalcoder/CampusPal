@@ -1,6 +1,6 @@
 """
 Simplified Backend Startup - Without Database
-Runs Campus Pal backend in demo mode without PostgreSQL dependency
+Runs Skill-Sync backend in demo mode without PostgreSQL dependency
 """
 import sys
 import os
@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
-app = FastAPI(title="Campus Pal Backend (Demo Mode)")
+app = FastAPI(title="Skill-Sync Backend (Demo Mode)")
 
 # CORS
 app.add_middleware(
@@ -37,70 +37,74 @@ async def get_recommendation(request: dict):
     category = request.get("category", "food")
     
     mock_recommendations = {
-        "food": {
-            "name": "Campus Café",
-            "description": "Your go-to spot for healthy bites and quick coffee on campus.",
-            "rating": 4.5,
-            "distance_km": 0.5,
-            "estimated_time_minutes": 10,
-            "price_level": 2,
-            "features": ["vegan", "wifi", "outdoor seating", "study friendly", "coffee"]
+        "course": {
+            "name": "Machine Learning Specialization",
+            "description": "Master fundamentals of AI and ML with PyTorch.",
+            "rating": 4.9,
+            "difficulty_level": 3,
+            "time_commitment_hours": 15,
+            "cost_usd": 49,
+            "target_skills": ["Python", "PyTorch", "Math"],
+            "features": ["video lectures", "labs", "certificate"]
         },
-        "event": {
-            "name": "Tech Talk: AI in Healthcare",
-            "description": "Industry experts discuss the future of AI in medical applications.",
+        "project": {
+            "name": "Build a RAG Chatbot",
+            "description": "Hands-on project to build a Retrieval-Augmented Generation system.",
+            "rating": 4.7,
+            "difficulty_level": 4,
+            "time_commitment_hours": 20,
+            "cost_usd": 0,
+            "target_skills": ["LangChain", "Vector DB", "LLMs"],
+            "features": ["portfolio ready", "open source", "mentorship"]
+        },
+        "workshop": {
+            "name": "AMD ROCm Deep Dive",
+            "description": "Learn to optimize ML models for AMD hardware interactively.",
             "rating": 4.8,
-            "distance_km": 0.3,
-            "estimated_time_minutes": 5,
-            "price_level": 0,
-            "features": ["networking", "free snacks", "Q&A session"]
+            "difficulty_level": 5,
+            "time_commitment_hours": 8,
+            "cost_usd": 199,
+            "target_skills": ["ROCm", "HIP", "Performance Tuning"],
+            "features": ["live instructor", "cloud compute provided", "Q&A"]
         },
-        "travel": {
-            "name": "Campus Shuttle - North Route",
-            "description": "Direct shuttle to downtown with Wi-Fi and comfortable seating.",
-            "rating": 4.2,
-            "distance_km": 0.1,
-            "estimated_time_minutes": 3,
-            "price_level": 1,
-            "features": ["wifi", "air conditioned", "frequent"]
-        },
-        "shopping": {
-            "name": "Campus Store",
-            "description": "Everything from textbooks to tech accessories and snacks.",
-            "rating": 4.0,
-            "distance_km": 0.4,
-            "estimated_time_minutes": 8,
-            "price_level": 2,
-            "features": ["student discount", "textbooks", "tech accessories"]
+        "documentation": {
+            "name": "FastAPI Official Docs",
+            "description": "Comprehensive guide to building APIs with Python.",
+            "rating": 5.0,
+            "difficulty_level": 2,
+            "time_commitment_hours": 5,
+            "cost_usd": 0,
+            "target_skills": ["FastAPI", "Python", "REST API"],
+            "features": ["free", "searchable", "code examples"]
         }
     }
     
-    recommendation = mock_recommendations.get(category, mock_recommendations["food"])
+    recommendation = mock_recommendations.get(category, mock_recommendations["course"])
     
     return {
         "decision_id": "demo_001",
         "recommendation": recommendation,
         "alternatives": [],
         "explanation": {
-            "primary_reason": f"Based on your preferences and current constraints, {recommendation['name']} is the best match.",
+            "primary_reason": f"Based on your learning style and constraints, {recommendation['name']} is the best match.",
             "constraint_satisfaction": {
                 "max_budget": True,
-                "max_distance": True,
-                "max_time": True
+                "max_weekly_hours": True,
+                "min_rating": True
             },
-            "trade_offs": ["Slightly busier during lunch hours"],
+            "trade_offs": ["Requires some prior programming experience"],
             "feature_contributions": {
                 "rating": 0.35,
-                "distance": 0.25,
-                "price": 0.20,
-                "features": 0.20
+                "difficulty_match": 0.25,
+                "cost_efficiency": 0.20,
+                "skill_match": 0.20
             }
         },
         "timestamp": "2026-01-13T17:35:00Z"
     }
 
 if __name__ == "__main__":
-    print("🚀 Starting Campus Pal Backend (Demo Mode)")
+    print("🚀 Starting Skill-Sync Backend (Demo Mode)")
     print("📍 http://localhost:8000")
     print("📚 API Docs: http://localhost:8000/docs")
     print("")

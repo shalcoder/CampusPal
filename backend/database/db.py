@@ -15,23 +15,14 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Database URL
-DATABASE_URL = (
-    f"postgresql+asyncpg://"
-    f"{os.getenv('POSTGRES_USER', 'campus_pal')}:"
-    f"{os.getenv('POSTGRES_PASSWORD', 'password')}@"
-    f"{os.getenv('POSTGRES_HOST', 'localhost')}:"
-    f"{os.getenv('POSTGRES_PORT', '5432')}/"
-    f"{os.getenv('POSTGRES_DB', 'campus_pal')}"
-)
+# Database URL - Using SQLite for local development out-of-the-box
+DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite+aiosqlite:///./campus_pal.db')
 
 # Create async engine
 engine = create_async_engine(
     DATABASE_URL,
     echo=False,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20
+    connect_args={"check_same_thread": False} # Needed for SQLite + FastAPI
 )
 
 # Session factory
@@ -45,15 +36,17 @@ AsyncSessionLocal = async_sessionmaker(
 Base = declarative_base()
 
 
+from database.models import Base
+
 async def init_db():
-    """Initialize database"""
+    """Initialize database and create tables"""
     try:
         async with engine.begin() as conn:
-            # Test connection
-            await conn.execute(text("SELECT 1"))
-        logger.info("Database connection successful")
+            # Create all tables (in a real app, use Alembic migrations)
+            await conn.run_sync(Base.metadata.create_all)
+        logger.info("Database connection and table creation successful, SQLite initialized")
     except Exception as e:
-        logger.error(f"Database connection failed: {e}")
+        logger.error(f"Database initialization failed: {e}")
         raise
 
 

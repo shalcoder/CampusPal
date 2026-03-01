@@ -8,30 +8,27 @@ from pydantic import BaseModel, Field
 from enum import Enum
 
 
-# === ENUMS ===
 class DecisionCategory(str, Enum):
-    FOOD = "food"
-    EVENT = "event"
-    TRAVEL = "travel"
-    SHOPPING = "shopping"
+    COURSE = "course"
+    PROJECT = "project"
+    WORKSHOP = "workshop"
+    DOCUMENTATION = "documentation"
 
 
-class DietaryRestriction(str, Enum):
-    NONE = "none"
-    VEGETARIAN = "vegetarian"
-    VEGAN = "vegan"
-    GLUTEN_FREE = "gluten_free"
-    HALAL = "halal"
-    KOSHER = "kosher"
+class LearningStyle(str, Enum):
+    VISUAL = "visual"
+    AUDITORY = "auditory"
+    KINESTHETIC = "kinesthetic"
+    READING = "reading"
 
 
 # === USER SCHEMAS ===
 class UserPreferences(BaseModel):
     user_id: str
-    dietary_restrictions: List[DietaryRestriction] = []
+    learning_style: List[LearningStyle] = []
+    current_skills: List[str] = []
+    target_role: Optional[str] = None
     interests: List[str] = []
-    accessibility_needs: List[str] = []
-    preferred_cuisines: List[str] = []
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 
@@ -39,26 +36,25 @@ class UserPreferences(BaseModel):
 class UserConstraints(BaseModel):
     user_id: str
     max_budget: Optional[float] = None
-    max_time_minutes: Optional[int] = None
-    max_distance_km: Optional[float] = None
-    must_be_open_now: bool = True
+    max_weekly_hours: Optional[int] = None
     min_rating: Optional[float] = None
 
 
 # === DECISION SCHEMAS ===
 class Candidate(BaseModel):
-    """A single recommendation candidate"""
+    """A single learning resource recommendation candidate"""
     id: str
     name: str
     category: DecisionCategory
     description: str
-    location: Optional[Dict[str, float]] = None  # {lat, lng}
-    distance_km: Optional[float] = None
-    price_level: Optional[int] = Field(None, ge=1, le=4)
+    url: Optional[str] = None 
+    time_commitment_hours: Optional[float] = None
+    cost_usd: Optional[int] = Field(None, ge=0)
+    difficulty_level: Optional[int] = Field(1, ge=1, le=5)
     rating: Optional[float] = Field(None, ge=0, le=5)
-    estimated_time_minutes: Optional[int] = None
+    target_skills: List[str] = []
     features: List[str] = []
-    is_open: bool = True
+    is_active: bool = True
 
 
 class ScoredCandidate(BaseModel):
@@ -99,22 +95,21 @@ class DecisionResponse(BaseModel):
 
 
 # === EDGE SIGNAL SCHEMAS ===
-class QueueSignal(BaseModel):
-    """Real-time queue detection from edge"""
-    location_id: str
-    queue_length: int
-    estimated_wait_minutes: int
-    crowdedness_level: int = Field(ge=0, le=10)
+class StudyFocusSignal(BaseModel):
+    """Real-time user engagement/focus detection from Ryzen edge"""
+    user_id: str
+    focus_score: float = Field(ge=0, le=1) # 1.0 is full focus
+    fatigue_level: float = Field(ge=0, le=1)
+    session_duration_minutes: int
     confidence: float = Field(ge=0, le=1)
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 
 
-class OccupancySignal(BaseModel):
-    """Real-time occupancy from edge"""
-    location_id: str
-    current_occupancy: int
-    max_capacity: int
-    occupancy_percentage: float = Field(ge=0, le=100)
+class SkillDemandSignal(BaseModel):
+    """Real-time job market skill demand pulse"""
+    skill_name: str
+    demand_trend: float = Field(ge=-1.0, le=1.0) # -1 dropping, 1 surging
+    job_postings_count: int
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, DollarSign, Clock, MapPin, Star, User } from 'lucide-react';
+import { CheckCircle, ArrowRight, DollarSign, Clock, Star, User, Cpu } from 'lucide-react';
 
 interface OnboardingProps {
     onComplete: (preferences: any) => void;
@@ -11,46 +11,45 @@ export function OnboardingPage({ onComplete }: OnboardingProps) {
     const navigate = useNavigate();
     const [step, setStep] = useState(0);
     const [preferences, setPreferences] = useState({
-        maxBudget: 20,
-        maxTime: 30,
-        maxDistance: 5,
+        maxBudget: 200,
+        maxWeeklyHours: 10,
         minRating: 4.0,
-        dietary: [] as string[],
+        learningStyle: [] as string[],
     });
 
     const steps = [
         {
-            title: 'Welcome to Campus Pal 👋',
-            subtitle: 'Let\'s personalize your experience in under 2 minutes',
+            title: 'Welcome to Bodhi',
+            subtitle: 'Personalizing your AI tutor experience',
             component: (
-                <div className="text-center py-12">
-                    <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-primary-400 to-primary-600 rounded-3xl flex items-center justify-center">
-                        <Sparkles className="w-10 h-10 text-white" />
+                <div className="text-center py-6">
+                    <div className="w-20 h-20 mx-auto mb-6 bg-red-500/10 flex items-center justify-center rounded-2xl shadow-sm border border-red-500/20 ring-1 ring-red-500/10">
+                        <Cpu className="w-10 h-10 text-red-500" />
                     </div>
-                    <h2 className="text-4xl font-bold text-white mb-4">Campus Pal</h2>
-                    <p className="text-xl text-dark-300 max-w-md mx-auto">
-                        Make better decisions faster — within your budget, time, and preferences
+                    <h2 className="text-3xl font-display font-bold text-white mb-2">Let's get to know you</h2>
+                    <p className="text-sm text-zinc-400 mb-8">
+                        We need a few details to tailor the learning experience just for you.
                     </p>
-                    <div className="mt-8 space-y-3 text-left max-w-md mx-auto">
-                        <div className="flex items-start gap-3">
-                            <span className="text-2xl">✓</span>
+                    <div className="mt-8 space-y-4 text-left mx-auto border border-zinc-800 bg-zinc-950 p-6 rounded-xl">
+                        <div className="flex items-start gap-4">
+                            <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
                             <div>
-                                <p className="text-white font-medium">Budget-Respecting</p>
-                                <p className="text-sm text-dark-400">Never suggests what you can't afford</p>
+                                <p className="text-white font-semibold text-sm">Adaptive Pacing</p>
+                                <p className="text-xs text-zinc-500 mt-1">Bodhi learns your speed and adjusts automatically.</p>
                             </div>
                         </div>
-                        <div className="flex items-start gap-3">
-                            <span className="text-2xl">✓</span>
+                        <div className="flex items-start gap-4">
+                            <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
                             <div>
-                                <p className="text-white font-medium">Fully Explainable</p>
-                                <p className="text-sm text-dark-400">Know exactly why we recommend what we do</p>
+                                <p className="text-white font-semibold text-sm">Emotion-Aware Guidance</p>
+                                <p className="text-xs text-zinc-500 mt-1">Identifies frustration and provides timely hints.</p>
                             </div>
                         </div>
-                        <div className="flex items-start gap-3">
-                            <span className="text-2xl">✓</span>
+                        <div className="flex items-start gap-4">
+                            <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
                             <div>
-                                <p className="text-white font-medium">Privacy-First</p>
-                                <p className="text-sm text-dark-400">Your data stays yours. No dark patterns.</p>
+                                <p className="text-white font-semibold text-sm">Private & Local</p>
+                                <p className="text-xs text-zinc-500 mt-1">Your data never leaves your device.</p>
                             </div>
                         </div>
                     </div>
@@ -58,92 +57,75 @@ export function OnboardingPage({ onComplete }: OnboardingProps) {
             ),
         },
         {
-            title: 'Budget Preferences',
-            subtitle: 'What\'s your typical spending comfort zone?',
+            title: 'Learning Budget',
+            subtitle: 'Maximum budget for recommended courses and materials',
             component: (
-                <div className="space-y-6">
+                <div className="space-y-8 py-6">
                     <div>
-                        <label className="flex items-center gap-2 text-lg font-medium text-white mb-4">
-                            <DollarSign className="w-5 h-5 text-primary-400" />
-                            Maximum Budget per Meal/Activity
+                        <label className="flex items-center gap-3 font-semibold text-sm text-zinc-300 mb-6 border-b border-zinc-800 pb-2">
+                            <DollarSign className="w-4 h-4 text-green-500" />
+                            Monthly Learning Budget (USD)
                         </label>
-                        <div className="space-y-3">
+                        <div className="space-y-8">
+                            <div className="flex items-center justify-center p-6 border border-zinc-700 bg-zinc-950 rounded-xl">
+                                <span className="text-5xl font-bold text-white">${preferences.maxBudget}</span>
+                            </div>
                             <input
                                 type="range"
-                                min="5"
-                                max="50"
-                                step="5"
+                                min="0"
+                                max="1000"
+                                step="50"
                                 value={preferences.maxBudget}
                                 onChange={(e) => setPreferences({ ...preferences, maxBudget: parseInt(e.target.value) })}
-                                className="w-full h-2 bg-dark-700 rounded-lg appearance-none cursor-pointer"
+                                className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-red-500"
                             />
-                            <div className="text-center">
-                                <span className="text-4xl font-bold text-white">${preferences.maxBudget}</span>
-                            </div>
                         </div>
                     </div>
                 </div>
             ),
         },
         {
-            title: 'Time & Distance',
-            subtitle: 'How much time and walking are you comfortable with?',
+            title: 'Study Time',
+            subtitle: 'How much time can you dedicate to learning each week?',
             component: (
-                <div className="space-y-6">
+                <div className="space-y-8 py-6">
                     <div>
-                        <label className="flex items-center gap-2 text-lg font-medium text-white mb-4">
-                            <Clock className="w-5 h-5 text-primary-400" />
-                            Maximum Wait Time
+                        <label className="flex items-center gap-3 font-semibold text-sm text-zinc-300 mb-6 border-b border-zinc-800 pb-2">
+                            <Clock className="w-4 h-4 text-blue-500" />
+                            Weekly Time Commitment
                         </label>
-                        <div className="space-y-3">
+                        <div className="space-y-8">
+                            <div className="flex items-center justify-center p-6 border border-zinc-700 bg-zinc-950 rounded-xl">
+                                <span className="text-5xl font-bold text-white">{preferences.maxWeeklyHours}<span className="text-xl ml-2 text-zinc-500 font-medium">hrs</span></span>
+                            </div>
                             <input
                                 type="range"
-                                min="5"
-                                max="60"
-                                step="5"
-                                value={preferences.maxTime}
-                                onChange={(e) => setPreferences({ ...preferences, maxTime: parseInt(e.target.value) })}
-                                className="w-full h-2 bg-dark-700 rounded-lg appearance-none cursor-pointer"
+                                min="2"
+                                max="40"
+                                step="2"
+                                value={preferences.maxWeeklyHours}
+                                onChange={(e) => setPreferences({ ...preferences, maxWeeklyHours: parseInt(e.target.value) })}
+                                className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-red-500"
                             />
-                            <div className="text-center">
-                                <span className="text-4xl font-bold text-white">{preferences.maxTime} min</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <label className="flex items-center gap-2 text-lg font-medium text-white mb-4">
-                            <MapPin className="w-5 h-5 text-primary-400" />
-                            Maximum Walking Distance
-                        </label>
-                        <div className="space-y-3">
-                            <input
-                                type="range"
-                                min="0.5"
-                                max="10"
-                                step="0.5"
-                                value={preferences.maxDistance}
-                                onChange={(e) => setPreferences({ ...preferences, maxDistance: parseFloat(e.target.value) })}
-                                className="w-full h-2 bg-dark-700 rounded-lg appearance-none cursor-pointer"
-                            />
-                            <div className="text-center">
-                                <span className="text-4xl font-bold text-white">{preferences.maxDistance} km</span>
-                            </div>
                         </div>
                     </div>
                 </div>
             ),
         },
         {
-            title: 'Quality Standards',
-            subtitle: 'What\'s your minimum acceptable rating?',
+            title: 'Content Quality',
+            subtitle: 'Minimum rating for recommended learning materials',
             component: (
-                <div className="space-y-6">
+                <div className="space-y-8 py-6">
                     <div>
-                        <label className="flex items-center gap-2 text-lg font-medium text-white mb-4">
-                            <Star className="w-5 h-5 text-primary-400" />
-                            Minimum Rating
+                        <label className="flex items-center gap-3 font-semibold text-sm text-zinc-300 mb-6 border-b border-zinc-800 pb-2">
+                            <Star className="w-4 h-4 text-yellow-500" />
+                            Minimum Peer Rating
                         </label>
-                        <div className="space-y-3">
+                        <div className="space-y-8">
+                            <div className="flex items-center justify-center p-6 border border-zinc-700 bg-zinc-950 rounded-xl">
+                                <span className="text-5xl font-bold text-white">{preferences.minRating}</span>
+                            </div>
                             <input
                                 type="range"
                                 min="0"
@@ -151,41 +133,38 @@ export function OnboardingPage({ onComplete }: OnboardingProps) {
                                 step="0.5"
                                 value={preferences.minRating}
                                 onChange={(e) => setPreferences({ ...preferences, minRating: parseFloat(e.target.value) })}
-                                className="w-full h-2 bg-dark-700 rounded-lg appearance-none cursor-pointer"
+                                className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-red-500"
                             />
-                            <div className="text-center">
-                                <span className="text-4xl font-bold text-white">{preferences.minRating} ⭐</span>
-                            </div>
                         </div>
                     </div>
                 </div>
             ),
         },
         {
-            title: 'Dietary Preferences',
-            subtitle: 'Any dietary restrictions or preferences?',
+            title: 'Learning Styles',
+            subtitle: 'How do you prefer to absorb new concepts?',
             component: (
-                <div className="space-y-6">
-                    <label className="flex items-center gap-2 text-lg font-medium text-white mb-4">
-                        <User className="w-5 h-5 text-primary-400" />
-                        Dietary Preferences
+                <div className="space-y-6 py-6">
+                    <label className="flex items-center gap-3 font-semibold text-sm text-zinc-300 mb-6 border-b border-zinc-800 pb-2">
+                        <User className="w-4 h-4 text-purple-500" />
+                        Select your preferred styles
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
-                        {['vegetarian', 'vegan', 'gluten-free', 'halal'].map((diet) => (
+                    <div className="grid grid-cols-2 gap-4">
+                        {['Visual', 'Auditory', 'Kinesthetic', 'Reading'].map((style) => (
                             <button
-                                key={diet}
+                                key={style}
                                 onClick={() => {
-                                    const newDietary = preferences.dietary.includes(diet)
-                                        ? preferences.dietary.filter(d => d !== diet)
-                                        : [...preferences.dietary, diet];
-                                    setPreferences({ ...preferences, dietary: newDietary });
+                                    const newStyle = preferences.learningStyle.includes(style)
+                                        ? preferences.learningStyle.filter(s => s !== style)
+                                        : [...preferences.learningStyle, style];
+                                    setPreferences({ ...preferences, learningStyle: newStyle });
                                 }}
-                                className={`px-6 py-4 rounded-xl font-medium transition-all ${preferences.dietary.includes(diet)
-                                        ? 'bg-primary-500 text-white'
-                                        : 'bg-dark-700/50 text-dark-300 hover:bg-dark-700'
+                                className={`px-4 py-4 text-sm font-semibold rounded-xl transition-all border ${preferences.learningStyle.includes(style)
+                                        ? 'bg-red-500/10 text-red-500 ring-1 ring-red-500/50 shadow-sm border-transparent'
+                                        : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:border-red-500/50 hover:bg-zinc-800'
                                     }`}
                             >
-                                {diet}
+                                {style}
                             </button>
                         ))}
                     </div>
@@ -216,46 +195,49 @@ export function OnboardingPage({ onComplete }: OnboardingProps) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 flex items-center justify-center p-6">
+        <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-6 relative overflow-hidden">
             <motion.div
                 key={step}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="w-full max-w-2xl"
+                className="w-full max-w-2xl relative z-10"
             >
-                <div className="bg-dark-800/50 border border-dark-700/50 rounded-3xl p-8 backdrop-blur-xl">
-                    {/* Progress */}
-                    <div className="mb-8">
-                        <div className="flex items-center justify-between text-sm text-dark-400 mb-2">
+                <div className="bg-zinc-900 border border-zinc-800 p-10 rounded-3xl shadow-xl shadow-black/50 relative overflow-hidden">
+                    {/* Top gradient accent */}
+                    <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-red-400 to-red-600" />
+                    
+                    {/* Progress Bar */}
+                    <div className="mb-10 mt-2">
+                        <div className="flex items-center justify-between text-sm font-medium text-zinc-400 mb-3">
                             <span>Step {step + 1} of {steps.length}</span>
-                            <button onClick={handleSkip} className="text-dark-400 hover:text-white transition-colors">
+                            <button onClick={handleSkip} className="hover:text-white hover:underline transition-colors underline-offset-4">
                                 Skip
                             </button>
                         </div>
-                        <div className="h-2 bg-dark-700 rounded-full overflow-hidden">
+                        <div className="h-2 bg-zinc-800 w-full rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-gradient-to-r from-primary-500 to-purple-500 transition-all duration-300"
+                                className="h-full bg-red-500 transition-all duration-500 ease-out"
                                 style={{ width: `${((step + 1) / steps.length) * 100}%` }}
                             />
                         </div>
                     </div>
 
                     {/* Content */}
-                    <div className="mb-8">
-                        <h2 className="text-3xl font-bold text-white mb-2">{currentStep.title}</h2>
-                        <p className="text-lg text-dark-300 mb-8">{currentStep.subtitle}</p>
+                    <div className="mb-12 min-h-[300px]">
+                        <h2 className="text-2xl font-display font-bold text-white mb-2">{currentStep.title}</h2>
+                        <p className="text-sm text-zinc-400 mb-8">{currentStep.subtitle}</p>
                         {currentStep.component}
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex gap-4">
+                    {/* Next Button */}
+                    <div className="flex justify-end pt-6 border-t border-zinc-800">
                         <button
                             onClick={handleNext}
-                            className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 rounded-xl text-white font-semibold transition-all"
+                            className="group flex items-center gap-3 px-8 py-3.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition-all shadow-sm active:scale-95"
                         >
-                            {step < steps.length - 1 ? 'Continue' : 'Get Started'}
-                            <ArrowRight className="w-5 h-5" />
+                            {step < steps.length - 1 ? 'Next Step' : 'Get Started'}
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </button>
                     </div>
                 </div>

@@ -64,16 +64,15 @@ class OptimizationAgent:
         
         # Prepare weights (multi-objective)
         weights = {
-            "price": 0.3,
-            "distance": 0.25,
-            "rating": 0.3,
-            "time": 0.15
+            "cost_efficiency": 0.25,
+            "time_efficiency": 0.3,
+            "rating": 0.2,
+            "skill_match": 0.25
         }
         
         constraints_dict = {
             "max_budget": constraints.max_budget,
-            "max_distance_km": constraints.max_distance_km,
-            "max_time_minutes": constraints.max_time_minutes,
+            "max_weekly_hours": constraints.max_weekly_hours,
             "min_rating": constraints.min_rating
         }
         
@@ -124,25 +123,25 @@ class OptimizationAgent:
         # Extract features as tensors
         for candidate in candidates:
             # Normalize features (0-1 scale)
-            price_norm = 1.0 - (candidate.price_level / 4.0) if candidate.price_level else 0.5
-            distance_norm = max(0, 1.0 - (candidate.distance_km / 5.0)) if candidate.distance_km else 0.5
-            rating_norm = (candidate.rating / 5.0) if candidate.rating else 0.5
-            time_norm = max(0, 1.0 - (candidate.estimated_time_minutes / 60.0)) if candidate.estimated_time_minutes else 0.5
+            cost_norm = max(0, 1.0 - (candidate.cost_usd / 200.0)) if candidate.cost_usd is not None else 0.5
+            time_norm = max(0, 1.0 - (candidate.time_commitment_hours / 100.0)) if candidate.time_commitment_hours is not None else 0.5
+            rating_norm = (candidate.rating / 5.0) if candidate.rating is not None else 0.5
+            skill_match_norm = (candidate.difficulty_level / 5.0) if candidate.difficulty_level is not None else 0.5
             
             # Create feature tensor (AMD OSS: PyTorch)
             features = torch.tensor([
-                price_norm,
-                distance_norm,
+                cost_norm,
+                time_norm,
                 rating_norm,
-                time_norm
+                skill_match_norm
             ], device=self.device, dtype=torch.float32)
             
             # Weight tensor
             weight_vector = torch.tensor([
-                weights["price"],
-                weights["distance"],
+                weights["cost_efficiency"],
+                weights["time_efficiency"],
                 weights["rating"],
-                weights["time"]
+                weights["skill_match"]
             ], device=self.device, dtype=torch.float32)
             
             # Weighted sum (tensor operation on AMD ROCm if available)
@@ -150,12 +149,10 @@ class OptimizationAgent:
             
             # Check constraint violations
             violations = []
-            if constraints.max_budget and candidate.price_level and candidate.price_level > constraints.max_budget:
+            if constraints.max_budget and candidate.cost_usd is not None and candidate.cost_usd > constraints.max_budget:
                 violations.append("Exceeds budget")
-            if constraints.max_distance_km and candidate.distance_km and candidate.distance_km > constraints.max_distance_km:
-                violations.append("Too far away")
-            if constraints.max_time_minutes and candidate.estimated_time_minutes and candidate.estimated_time_minutes > constraints.max_time_minutes:
-                violations.append("Takes too long")
+            if constraints.max_weekly_hours and candidate.time_commitment_hours is not None and candidate.time_commitment_hours > (constraints.max_weekly_hours * 4):
+                violations.append("Exceeds available time limit")
             if constraints.min_rating and candidate.rating and candidate.rating < constraints.min_rating:
                 violations.append("Rating too low")
             
@@ -163,10 +160,10 @@ class OptimizationAgent:
                 candidate=candidate,
                 total_score=total_score,
                 feature_scores={
-                    "price": price_norm,
-                    "distance": distance_norm,
+                    "cost_efficiency": cost_norm,
+                    "time_efficiency": time_norm,
                     "rating": rating_norm,
-                    "time": time_norm
+                    "skill_match": skill_match_norm
                 },
                 constraint_violations=violations,
                 novelty_score=0.0
@@ -188,27 +185,25 @@ class OptimizationAgent:
         
         for candidate in candidates:
             # Normalize and score each criterion
-            price_score = 1.0 - (candidate.price_level / 4.0) if candidate.price_level else 0.5
-            distance_score = max(0, 1.0 - (candidate.distance_km / 5.0)) if candidate.distance_km else 0.5
-            rating_score = (candidate.rating / 5.0) if candidate.rating else 0.5
-            time_score = max(0, 1.0 - (candidate.estimated_time_minutes / 60.0)) if candidate.estimated_time_minutes else 0.5
+            cost_norm = max(0, 1.0 - (candidate.cost_usd / 200.0)) if candidate.cost_usd is not None else 0.5
+            time_norm = max(0, 1.0 - (candidate.time_commitment_hours / 100.0)) if candidate.time_commitment_hours is not None else 0.5
+            rating_norm = (candidate.rating / 5.0) if candidate.rating is not None else 0.5
+            skill_match_norm = (candidate.difficulty_level / 5.0) if candidate.difficulty_level is not None else 0.5
             
             # Weighted total score
             total_score = (
-                price_score * weights["price"] +
-                distance_score * weights["distance"] +
-                rating_score * weights["rating"] +
-                time_score * weights["time"]
+                cost_norm * weights["cost_efficiency"] +
+                time_norm * weights["time_efficiency"] +
+                rating_norm * weights["rating"] +
+                skill_match_norm * weights["skill_match"]
             )
             
             # Check constraint violations
             violations = []
-            if constraints.max_budget and candidate.price_level and candidate.price_level > constraints.max_budget:
+            if constraints.max_budget and candidate.cost_usd is not None and candidate.cost_usd > constraints.max_budget:
                 violations.append("Exceeds budget")
-            if constraints.max_distance_km and candidate.distance_km and candidate.distance_km > constraints.max_distance_km:
-                violations.append("Too far away")
-            if constraints.max_time_minutes and candidate.estimated_time_minutes and candidate.estimated_time_minutes > constraints.max_time_minutes:
-                violations.append("Takes too long")
+            if constraints.max_weekly_hours and candidate.time_commitment_hours is not None and candidate.time_commitment_hours > (constraints.max_weekly_hours * 4):
+                violations.append("Exceeds available time limit")
             if constraints.min_rating and candidate.rating and candidate.rating < constraints.min_rating:
                 violations.append("Rating too low")
             
@@ -216,10 +211,10 @@ class OptimizationAgent:
                 candidate=candidate,
                 total_score=total_score,
                 feature_scores={
-                    "price": price_score,
-                    "distance": distance_score,
-                    "rating": rating_score,
-                    "time": time_score
+                    "cost_efficiency": cost_norm,
+                    "time_efficiency": time_norm,
+                    "rating": rating_norm,
+                    "skill_match": skill_match_norm
                 },
                 constraint_violations=violations,
                 novelty_score=0.0

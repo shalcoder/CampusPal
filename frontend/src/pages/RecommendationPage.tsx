@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Sparkles, CheckCircle, Loader } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Loader, Activity } from 'lucide-react';
 import { DecisionCard } from '../components/DecisionCard';
 import { apiService, DecisionResponse } from '../services/api';
 
@@ -52,11 +52,11 @@ export function RecommendationPage({ user }: RecommendationPageProps) {
             const settings = JSON.parse(localStorage.getItem('campus_pal_settings') || '{}');
             const response = await apiService.getRecommendation({
                 user_id: user?.id || 'demo_user',
-                category: category as any || 'food',
+                category: category as any || 'course',
                 constraints: {
-                    max_budget: settings.maxBudget || 20,
-                    max_time_minutes: settings.maxTime || 30,
-                    max_distance_km: settings.maxDistance || 5,
+                    user_id: user?.id || 'demo_user',
+                    max_budget: settings.maxBudget || 200,
+                    max_weekly_hours: settings.maxWeeklyHours || 10,
                     min_rating: settings.minRating || 4.0,
                 },
             });
@@ -104,12 +104,12 @@ export function RecommendationPage({ user }: RecommendationPageProps) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900">
-            <div className="max-w-4xl mx-auto px-6 py-12">
+        <div className="min-h-screen bg-zinc-950 p-6 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto py-12 relative z-10">
                 {/* Back Button */}
                 <Link
                     to="/dashboard"
-                    className="inline-flex items-center gap-2 text-dark-300 hover:text-white mb-8 transition-colors"
+                    className="inline-flex items-center gap-2 text-zinc-500 hover:text-red-500 mb-8 transition-colors font-medium text-sm"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     Back to Dashboard
@@ -124,14 +124,14 @@ export function RecommendationPage({ user }: RecommendationPageProps) {
                             exit={{ opacity: 0 }}
                             className="mb-8"
                         >
-                            <div className="bg-dark-800/50 backdrop-blur-xl border border-dark-700/50 rounded-3xl p-8">
-                                <div className="flex items-center gap-3 mb-6">
-                                    <Sparkles className="w-6 h-6 text-primary-400 animate-pulse" />
-                                    <h3 className="text-2xl font-bold text-white">Multi-Agent System Processing...</h3>
+                            <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-2xl shadow-xl shadow-black/50">
+                                <div className="flex items-center gap-3 mb-6 border-b border-zinc-800 pb-4">
+                                    <Activity className="w-6 h-6 text-red-500 animate-pulse" />
+                                    <h3 className="text-2xl font-display font-bold text-white">AI Analysis in Progress...</h3>
                                 </div>
 
-                                <p className="text-dark-300 mb-6">
-                                    8 specialized AI agents are working together to find your perfect match
+                                <p className="text-sm font-medium text-zinc-400 mb-8 border-l-2 border-red-500 pl-4">
+                                    Our specialized agents are working together to find your perfect learning path.
                                 </p>
 
                                 {/* Agent Progress */}
@@ -145,32 +145,35 @@ export function RecommendationPage({ user }: RecommendationPageProps) {
                                                 x: 0
                                             }}
                                             className={`flex items-center gap-4 p-4 rounded-xl transition-all ${idx === currentAgent
-                                                    ? 'bg-primary-500/10 border-2 border-primary-500/30'
+                                                    ? 'bg-red-500/10 border border-red-500/20 shadow-sm shadow-red-500/10'
                                                     : idx < currentAgent
-                                                        ? 'bg-dark-700/30 border border-dark-600'
-                                                        : 'bg-dark-700/10 border border-dark-700'
+                                                        ? 'bg-zinc-950 border border-zinc-800 opacity-60'
+                                                        : 'bg-zinc-900 border border-zinc-800 opacity-40'
                                                 }`}
                                         >
                                             <span className="text-3xl">{agent.icon}</span>
                                             <div className="flex-1">
-                                                <h4 className="text-white font-semibold">{agent.name}</h4>
-                                                <p className="text-sm text-dark-400">{agent.description}</p>
+                                                <h4 className="text-white font-bold">{agent.name}</h4>
+                                                <p className="text-sm text-zinc-500 font-medium">{agent.description}</p>
                                             </div>
                                             {idx < currentAgent ? (
-                                                <CheckCircle className="w-5 h-5 text-green-400" />
+                                                <CheckCircle className="w-5 h-5 text-green-500" />
                                             ) : idx === currentAgent ? (
-                                                <Loader className="w-5 h-5 text-primary-400 animate-spin" />
+                                                <Loader className="w-5 h-5 text-red-500 animate-spin" />
                                             ) : null}
                                         </motion.div>
                                     ))}
                                 </div>
 
                                 {/* AMD Hardware Indicator */}
-                                <div className="mt-6 p-4 bg-gradient-to-r from-red-500/10 to-purple-500/10 border border-primary-500/20 rounded-xl">
-                                    <p className="text-sm text-center text-dark-300">
-                                        <span className="text-primary-400 font-semibold">Powered by AMD</span> —
-                                        Ryzen Edge Processing · EPYC Orchestration · Instinct GPU Acceleration
-                                    </p>
+                                <div className="mt-8 p-4 bg-zinc-950 border border-zinc-800 rounded-xl text-xs font-bold uppercase tracking-widest text-zinc-500">
+                                    <div className="flex items-center justify-center gap-4">
+                                        <span className="text-orange-500">Local Processing</span>
+                                        <span className="w-1.5 h-1.5 bg-zinc-700 rounded-full"></span>
+                                        <span className="text-blue-500">Cloud Engine</span>
+                                        <span className="w-1.5 h-1.5 bg-zinc-700 rounded-full"></span>
+                                        <span className="text-red-500">AI Accelerator</span>
+                                    </div>
                                 </div>
                             </div>
                         </motion.div>
@@ -182,7 +185,7 @@ export function RecommendationPage({ user }: RecommendationPageProps) {
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 mb-8"
+                        className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 mb-8 font-medium"
                     >
                         {error}
                     </motion.div>

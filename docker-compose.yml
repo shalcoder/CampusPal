@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   # === AMD EPYC BACKEND (Control Plane) ===
@@ -130,6 +130,28 @@ services:
       - campus_pal_network
     restart: unless-stopped
 
+  # === AMD ROCm OLLAMA (Latest Open-Source Models) ===
+  ollama-rocm:
+    image: ollama/ollama:rocm
+    container_name: campus_pal_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - HIP_VISIBLE_DEVICES=${HIP_VISIBLE_DEVICES:-0}
+    # Direct access to AMD GPU hardware
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+      - render
+    networks:
+      - campus_pal_network
+    restart: unless-stopped
+
   # === N8N WORKFLOW ENGINE ===
   n8n:
     image: n8nio/n8n:latest
@@ -156,3 +178,4 @@ volumes:
   redis_data:
   chroma_data:
   n8n_data:
+  ollama_data:

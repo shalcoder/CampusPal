@@ -3,15 +3,16 @@
  * Handles all communication with the Campus Pal backend
  */
 
+// @ts-ignore
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '/api';
 
 export interface RecommendationRequest {
     user_id: string;
-    category: 'food' | 'event' | 'travel' | 'shopping';
+    category: 'course' | 'project' | 'workshop' | 'documentation';
     constraints: {
+        user_id?: string;
         max_budget?: number;
-        max_time_minutes?: number;
-        max_distance_km?: number;
+        max_weekly_hours?: number;
         min_rating?: number;
     };
 }
@@ -48,12 +49,10 @@ class APIService {
                 user_id: request.user_id,
                 category: request.category,
                 constraints: {
-                    user_id: request.user_id,  // Backend expects user_id in constraints
+                    user_id: request.user_id,
                     max_budget: request.constraints.max_budget,
-                    max_time_minutes: request.constraints.max_time_minutes,
-                    max_distance_km: request.constraints.max_distance_km,
+                    max_weekly_hours: request.constraints.max_weekly_hours,
                     min_rating: request.constraints.min_rating,
-                    must_be_open_now: true,
                 },
             }),
         });

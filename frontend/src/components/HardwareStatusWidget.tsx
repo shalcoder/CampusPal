@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cpu, Radio, Zap, Activity } from 'lucide-react';
+import { Cpu, Radio, Zap } from 'lucide-react';
 
 export function HardwareStatusWidget() {
     const [status, setStatus] = useState({
@@ -33,51 +33,46 @@ export function HardwareStatusWidget() {
     return (
         <Link
             to="/system-status"
-            className="block p-4 bg-dark-800/30 border border-dark-700/30 rounded-2xl hover:border-primary-500/50 transition-all group"
+            className="block text-zinc-500 hover:text-white transition-colors"
         >
-            <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-primary-400" />
-                    <h3 className="text-lg font-semibold text-white">AMD Hardware Status</h3>
-                </div>
-                <span className="text-xs text-dark-400 group-hover:text-primary-400">View Details →</span>
+            <div className="flex items-center justify-between mb-4">
+                <span className="font-semibold text-xs uppercase tracking-wider text-zinc-500">System Status</span>
+                <span className="text-xs font-semibold text-zinc-400 hover:text-blue-400 transition-colors">View Details &rarr;</span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-                <div className="flex items-center gap-2 p-2 bg-dark-700/30 rounded-lg">
-                    <Radio className={`w-4 h-4 ${status.edge ? 'text-green-400' : 'text-red-400'}`} />
-                    <div>
-                        <p className="text-xs text-dark-400">Ryzen</p>
-                        <p className={`text-xs font-medium ${status.edge ? 'text-green-400' : 'text-red-400'}`}>
-                            {status.edge ? 'Active' : 'Off'}
-                        </p>
+            <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-zinc-950 border border-zinc-800 rounded-xl">
+                    <div className="flex items-center gap-3">
+                        <Radio className={`w-4 h-4 ${status.edge ? 'text-green-500' : 'text-zinc-600'}`} />
+                        <span className="text-sm font-semibold text-zinc-300">Local Processing</span>
                     </div>
+                    <span className={`text-xs font-bold ${status.edge ? 'text-green-500' : 'text-zinc-500'}`}>
+                        {status.edge ? 'Online' : 'Offline'}
+                    </span>
                 </div>
 
-                <div className="flex items-center gap-2 p-2 bg-dark-700/30 rounded-lg">
-                    <Cpu className={`w-4 h-4 ${status.backend ? 'text-green-400' : 'text-red-400'}`} />
-                    <div>
-                        <p className="text-xs text-dark-400">EPYC</p>
-                        <p className={`text-xs font-medium ${status.backend ? 'text-green-400' : 'text-red-400'}`}>
-                            {status.backend ? 'Active' : 'Off'}
-                        </p>
+                <div className="flex items-center justify-between p-3 bg-zinc-950 border border-zinc-800 rounded-xl">
+                    <div className="flex items-center gap-3">
+                        <Cpu className={`w-4 h-4 ${status.backend ? 'text-blue-500' : 'text-zinc-600'}`} />
+                        <span className="text-sm font-semibold text-zinc-300">Cloud Engine</span>
                     </div>
+                    <span className={`text-xs font-bold ${status.backend ? 'text-blue-500' : 'text-zinc-500'}`}>
+                        {status.backend ? 'Stable' : 'Offline'}
+                    </span>
                 </div>
 
-                <div className="flex items-center gap-2 p-2 bg-dark-700/30 rounded-lg">
-                    <Zap className={`w-4 h-4 ${status.compute ? 'text-green-400' : 'text-yellow-400'}`} />
-                    <div>
-                        <p className="text-xs text-dark-400">Instinct</p>
-                        <p className={`text-xs font-medium ${status.compute ? 'text-green-400' : 'text-yellow-400'}`}>
-                            {status.compute ? 'Active' : 'Fallback'}
-                        </p>
+                <div className="flex items-center justify-between p-3 bg-zinc-950 border border-zinc-800 rounded-xl">
+                    <div className="flex items-center gap-3">
+                        <Zap className={`w-4 h-4 ${status.compute ? 'text-orange-500' : 'text-zinc-600'}`} />
+                        <span className="text-sm font-semibold text-zinc-300">AI Accelerator</span>
                     </div>
+                    <span className={`text-xs font-bold ${status.compute ? 'text-orange-500' : 'text-zinc-500'}`}>
+                        {status.compute ? 'Active' : 'Fallback'}
+                    </span>
                 </div>
             </div>
 
-            <p className="text-xs text-dark-400 mt-2">
-                Click to view live system metrics
-            </p>
+
         </Link>
     );
 }

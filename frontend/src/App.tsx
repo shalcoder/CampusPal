@@ -10,6 +10,8 @@ import { DashboardPage } from './pages/DashboardPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { RecommendationPage } from './pages/RecommendationPage';
 import { SystemStatusPage } from './pages/SystemStatusPage';
+import { NetworkLoadPage } from './pages/NetworkLoadPage';
+import { SkillDeltaPage } from './pages/SkillDeltaPage';
 import './index.css';
 
 function App() {
@@ -78,14 +80,14 @@ function App() {
 
     return (
         <Router>
-            <div className="min-h-screen bg-dark-900">
+            <div className="min-h-screen bg-white">
                 {/* Global Navbar */}
                 <Navbar user={user} onLogout={handleLogout} />
 
                 {/* Main Content */}
                 <Routes>
                     {/* Public Routes */}
-                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
                     <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
                     <Route path="/signup" element={<SignupPage onSignup={handleLogin} />} />
 
@@ -138,6 +140,24 @@ function App() {
                         element={
                             <ProtectedRoute>
                                 <RecommendationPage user={user} onLogout={handleLogout} />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* New Core Features */}
+                    <Route
+                        path="/network"
+                        element={
+                            <ProtectedRoute>
+                                <NetworkLoadPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/skill-gap"
+                        element={
+                            <ProtectedRoute>
+                                <SkillDeltaPage />
                             </ProtectedRoute>
                         }
                     />

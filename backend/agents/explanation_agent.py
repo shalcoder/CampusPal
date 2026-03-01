@@ -9,6 +9,8 @@ import sys
 import os
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from agents.llm_client import get_llm
+from langchain_core.messages import HumanMessage, SystemMessage
 from shared.schemas import DecisionExplanation
 
 logger = logging.getLogger(__name__)
@@ -16,114 +18,99 @@ logger = logging.getLogger(__name__)
 
 class ExplanationAgent:
     """
-    Explanation Agent
-    Generates "Why this?" using decision trace
-    Must be deterministic + human-readable
+    Explanation Agent (LLM Upgraded)
+    Uses Llama 3.1 8B (AMD Cloud) to generate persuasive, 
+    natural reasoning based on real-time decision trace.
     """
     
+    def __init__(self):
+        self.llm = get_llm()
+    
     async def execute(self, state: Dict[str, Any]) -> Dict[str, Any]:
-        """Generate explanation for the recommendation"""
-        logger.info("Generating explanation...")
+        """Generate high-quality LLM explanation for the recommendation"""
+        logger.info("Generating AI-powered explanation with Llama 3.1...")
         
         final_recommendation = state.get("final_recommendation")
         constraints = state.get("constraints")
         scored_candidates = state.get("scored_candidates", [])
+        edge_signals = state.get("edge_signals", {})
         
         if not final_recommendation:
             logger.warning("No recommendation to explain")
             return {}
         
-        # Find the scored version of final recommendation
-        final_scored = None
-        for sc in scored_candidates:
-            if sc.candidate.id == final_recommendation.id:
-                final_scored = sc
-                break
+        # Build context for the LLM
+        final_scored = next((sc for sc in scored_candidates if sc.candidate.id == final_recommendation.id), None)
         
-        # Build explanation
-        primary_reason = self._build_primary_reason(final_recommendation, final_scored)
+        # Prepare the LLM Prompt
+        system_prompt = (
+            "You are 'Skill-Sync', an intelligent and supportive educational strategist. "
+            "Explain clearly and persuasively why this learning resource (course, project, etc.) was chosen. "
+            "Be conversational, honest, and tie it back to their career goals, mentioning factors like Cost, Time Commitment, and Skill Relevance. "
+            "Highlight why this satisfies the user's constraints (e.g. fitting within their weekly hour limit or budget). "
+            "Provide the explanation in English, but use motivating and encouraging language."
+        )
+        
+        # Data payload for the LLM context
+        context_data = {
+            "name": final_recommendation.name,
+            "description": final_recommendation.description,
+            "rating": final_recommendation.rating,
+            "cost_usd": final_recommendation.cost_usd,
+            "time_commitment_hours": final_recommendation.time_commitment_hours,
+            "difficulty_level": final_recommendation.difficulty_level,
+            "target_skills": final_recommendation.target_skills,
+            "features": final_recommendation.features,
+            "constraints": {
+                "max_budget": constraints.max_budget,
+                "max_weekly_hours": constraints.max_weekly_hours,
+                "min_rating": constraints.min_rating
+            },
+            "edge_signals": edge_signals
+        }
+        
+        human_prompt = f"Explain why {final_recommendation.name} is the best choice based on this decision context: {context_data}. " \
+                       f"Mention any trade-offs if applicable (e.g. further but better quality)."
+        
+        try:
+            # Execute LLM call (Running on AMD Cloud / ROCm)
+            if self.llm:
+                response = self.llm.invoke([
+                    SystemMessage(content=system_prompt),
+                    HumanMessage(content=human_prompt)
+                ])
+                primary_reason = response.content
+            else:
+                # Fallback to simple logic if LLM offline
+                primary_reason = f"{final_recommendation.name} is chosen as it best matches your preferences."
+        except Exception as e:
+            logger.error(f"LLM Explanation failed: {e}")
+            primary_reason = f"{final_recommendation.name} is recommended based on current real-time metrics."
+        
+        # Enrich the meta-data
         constraint_satisfaction = self._check_constraint_satisfaction(final_recommendation, constraints)
-        trade_offs = self._identify_trade_offs(final_scored)
         feature_contributions = final_scored.feature_scores if final_scored else {}
         
         explanation = DecisionExplanation(
             decision_id=state.get("decision_id"),
             primary_reason=primary_reason,
             constraint_satisfaction=constraint_satisfaction,
-            trade_offs=trade_offs,
+            trade_offs=[], # LLM handles this in primary_reason now
             feature_contributions=feature_contributions,
             agent_trace=state.get("agent_trace", [])
         )
         
-        logger.info(f"Explanation generated: {primary_reason}")
+        logger.info(f"AI Explanation generated: {primary_reason[:50]}...")
         
         return {
             "explanation": explanation
         }
     
-    def _build_primary_reason(self, recommendation, scored) -> str:
-        """Build the primary explanation"""
-        name = recommendation.name
-        rating = recommendation.rating or 0
-        distance = recommendation.distance_km or 0
-        price = recommendation.price_level or 0
-        
-        reasons = []
-        if rating >= 4.5:
-            reasons.append(f"highly rated ({rating}/5)")
-        if distance <= 0.5:
-            reasons.append("very close by")
-        if price <= 2:
-            reasons.append("budget-friendly")
-        
-        if reasons:
-            return f"{name} is recommended because it's {', '.join(reasons)}."
-        else:
-            return f"{name} best matches your preferences and constraints."
-    
     def _check_constraint_satisfaction(self, recommendation, constraints) -> Dict[str, bool]:
-        """Check which constraints are satisfied"""
+        """Quick Boolean check for technical transparency"""
         satisfaction = {}
-        
         if constraints.max_budget:
-            price = recommendation.price_level or 0
-            satisfaction["budget"] = price <= constraints.max_budget
-        
-        if constraints.max_distance_km:
-            distance = recommendation.distance_km or 0
-            satisfaction["distance"] = distance <= constraints.max_distance_km
-        
-        if constraints.max_time_minutes:
-            time = recommendation.estimated_time_minutes or 0
-            satisfaction["time"] = time <= constraints.max_time_minutes
-        
-        if constraints.min_rating:
-            rating = recommendation.rating or 0
-            satisfaction["rating"] = rating >= constraints.min_rating
-        
+            satisfaction["budget"] = (recommendation.cost_usd or 0) <= constraints.max_budget
+        if constraints.max_weekly_hours:
+            satisfaction["time"] = (recommendation.time_commitment_hours or 0) <= (constraints.max_weekly_hours * 4)
         return satisfaction
-    
-    def _identify_trade_offs(self, scored) -> list:
-        """Identify trade-offs in the recommendation"""
-        trade_offs = []
-        
-        if not scored:
-            return trade_offs
-        
-        feature_scores = scored.feature_scores
-        
-        # Check if any feature score is low
-        for feature, score in feature_scores.items():
-            if score < 0.3:
-                if "price" in feature:
-                    trade_offs.append("Higher price point")
-                elif "distance" in feature:
-                    trade_offs.append("Further away")
-                elif "time" in feature:
-                    trade_offs.append("Longer wait time")
-        
-        # Check violations
-        violations = scored.constraint_violations
-        trade_offs.extend(violations)
-        
-        return trade_offs

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, Mail, Lock, ArrowLeft } from 'lucide-react';
+import { Cpu, Mail, Lock, ArrowLeft } from 'lucide-react';
 
 interface LoginPageProps {
     onLogin: (user: any) => void;
@@ -24,48 +24,51 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 flex items-center justify-center p-6">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
+        <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-6 relative overflow-hidden">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md relative z-10">
                 {/* Back Button */}
-                <Link to="/" className="inline-flex items-center gap-2 text-dark-300 hover:text-white mb-8 transition-colors">
+                <Link to="/" className="inline-flex items-center gap-2 text-zinc-500 hover:text-red-500 mb-8 transition-colors font-medium text-sm">
                     <ArrowLeft className="w-4 h-4" />
                     Back to Home
                 </Link>
 
                 {/* Login Card */}
-                <div className="bg-dark-800/50 border border-dark-700/50 rounded-3xl p-8 backdrop-blur-xl">
-                    <div className="flex items-center gap-3 mb-8">
-                        <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center">
-                            <Sparkles className="w-6 h-6 text-white" />
+                <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-2xl shadow-xl shadow-black/50">
+                    <div className="flex items-center gap-4 mb-8 border-b border-zinc-800 pb-6">
+                        <div className="w-12 h-12 bg-red-500/10 text-red-500 ring-1 ring-red-500/20 flex items-center justify-center rounded-xl shadow-sm">
+                            <Cpu className="w-6 h-6" />
                         </div>
-                        <h1 className="text-2xl font-bold text-white">Sign In</h1>
+                        <div>
+                            <h1 className="text-2xl font-display font-bold text-white">Welcome Back</h1>
+                            <p className="text-sm text-zinc-400 mt-1">Sign in to continue your learning journey</p>
+                        </div>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         <div>
-                            <label className="block text-sm font-medium text-dark-300 mb-2">Email</label>
+                            <label className="block text-sm font-semibold text-zinc-300 mb-2">Email Address</label>
                             <div className="relative">
-                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-dark-400" />
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
                                 <input
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-dark-700/50 border border-dark-600 rounded-xl text-white placeholder-dark-400 focus:outline-none focus:border-primary-500 transition-colors"
-                                    placeholder="you@university.edu"
+                                    className="w-full pl-10 pr-4 py-3 bg-zinc-950 border border-zinc-800 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all font-medium placeholder-zinc-600"
+                                    placeholder="you@example.com"
                                     required
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-dark-300 mb-2">Password</label>
+                            <label className="block text-sm font-semibold text-zinc-300 mb-2">Password</label>
                             <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-dark-400" />
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
                                 <input
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-dark-700/50 border border-dark-600 rounded-xl text-white placeholder-dark-400 focus:outline-none focus:border-primary-500 transition-colors"
+                                    className="w-full pl-10 pr-4 py-3 bg-zinc-950 border border-zinc-800 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all font-medium placeholder-zinc-600"
                                     placeholder="••••••••"
                                     required
                                 />
@@ -74,16 +77,16 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
                         <button
                             type="submit"
-                            className="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 rounded-xl text-white font-semibold transition-all"
+                            className="w-full py-3 mt-6 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-all shadow-md shadow-red-500/20 active:scale-[0.98]"
                         >
                             Sign In
                         </button>
                     </form>
 
-                    <p className="text-center text-dark-400 mt-6">
+                    <p className="text-center text-sm text-zinc-400 mt-8">
                         Don't have an account?{' '}
-                        <Link to="/signup" className="text-primary-400 hover:text-primary-300 font-medium">
-                            Sign up
+                        <Link to="/signup" className="text-red-500 hover:text-red-400 transition-colors font-bold">
+                            Create one now
                         </Link>
                     </p>
                 </div>

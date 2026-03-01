@@ -26,16 +26,16 @@ class ConstraintGuardianAgent:
             logger.warning("Invalid budget constraint, setting to None")
             constraints.max_budget = None
         
-        if constraints.max_time_minutes and constraints.max_time_minutes < 0:
-            logger.warning("Invalid time constraint, setting to None")
-            constraints.max_time_minutes = None
+        if constraints.max_weekly_hours and constraints.max_weekly_hours < 0:
+            logger.warning("Invalid weekly hours constraint, setting to None")
+            constraints.max_weekly_hours = None
         
-        if constraints.max_distance_km and constraints.max_distance_km < 0:
-            logger.warning("Invalid distance constraint, setting to None")
-            constraints.max_distance_km = None
+        if constraints.min_rating and (constraints.min_rating < 0 or constraints.min_rating > 5):
+            logger.warning("Invalid min rating constraint, setting to None")
+            constraints.min_rating = None
         
         logger.info(f"Constraints validated: budget=${constraints.max_budget}, "
-                   f"time={constraints.max_time_minutes}min, distance={constraints.max_distance_km}km")
+                   f"weekly_hours={constraints.max_weekly_hours}h, min_rating={constraints.min_rating} stars")
         
         return {
             "constraints": constraints
