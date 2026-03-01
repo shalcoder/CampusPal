@@ -1,80 +1,130 @@
-# Hackathon Idea Submission: Skill-Sync
+# BODHI | बोधि • ஞானம் • జ్ఞానం • বোধি
 
-**Theme Category:** Smart Education & AI Upskilling  
-**Project Name:** Skill-Sync (AMD Cyber-Edition)
+**The Confusion-Aware, Multilingual AI Tutor**
 
----
-
-## 1. The Core Problem: The "Tutorial Bubble"
-
-The internet has democratized education, but it has created a massive optimization problem: **The Paradox of Choice**.
-When a student or developer wants to learn a new skill (e.g., "Advanced System Design"), they are bombarded with:
-
-- 10+ identical Coursera courses.
-- 500+ YouTube videos ranging from 1 minute to 10 hours.
-- Dozens of expensive bootcamps pushing aggressive marketing.
-
-Current "AI Counselors" are just raw LLM text generators that hallucinate links, ignore the user's actual budget, disregard how much time the user actually has in a week, and fail to filter by learning format (Visual vs. Kinesthetic).
-This leads to high drop-out rates, wasted money, and the infamous "Tutorial Hell."
+**Powered by:** AMD Ryzen AI NPU • AMD Instinct™ MI300X + ROCm™ • AMD EPYC™  
+**Project Name:** BODHI (Formerly Skill-Sync)
 
 ---
 
-## 2. Our Unique Solution: Constraint-Driven Multi-Agent Orchestration
+## 1. Executive Summary
 
-**Skill-Sync is not an LLM wrapper.** It is a deterministic, multi-agent recommendation engine disguised as a hardcore Cyberpunk "Compute Node Selector."
+Bodhi is a real-time, confusion-aware, multilingual AI tutor built on AMD's complete silicon stack. Rather than waiting for a student to fail an exam, Bodhi detects confusion the moment it happens natively on the device, and responds with a Socratic hint in the student's mother tongue.
 
-**How it uniquely solves the problem:**
-
-1. **Hard Mathematical Filtering First:** Before the AI ever "thinks", we use PyTorch-driven logic to instantly cull the dataset of 1,000+ courses. If the user's budget is $50, our engine physically removes any $100 course from the context window.
-2. **LangGraph Multi-Agent Debate:** We use specialized sub-agents:
-   - **Scout Agent:** Finds the raw data.
-   - **Filter Agent:** Enforces the strict math (Budget, Time, Ratings).
-   - **Format Agent:** Checks if the course matches the user's cognitive style (Visual vs. Auditory).
-   - **Judge Agent:** Makes the final decision and writes the detailed "Explanation Telemetry" for _why_ it was selected.
-3. **Transparent "Telemetry" Feedback:** Instead of just saying "Take this course," the UI acts as a system console, showing exactly the LLM weight vector, constraint satisfaction matrix, and any identified trade-offs.
+**The "Tutorial Bubble" Problem:**
+Current "AI Counselors" are just raw LLM text generators that hallucinate links, ignore a user's target constraints, and treat all education paths identically.
+Bodhi uses **Constraint-Driven Multi-Agent Orchestration** to dynamically map the optimal educational path and proactively save students from failing.
 
 ---
 
-## 3. How We Utilize & Supercharge AMD Hardware (The Winning Factor)
+## 2. System Design & Architecture 🏛️
 
-Our entire backend and frontend architecture is explicitly designed to harness the power of **AMD's comprehensive silicon ecosystem**, from the cloud to the edge:
+Bodhi is a fully decentralized, horizontally scalable system heavily reliant on a heterogeneous AMD hardware stack to split workloads between traditional CPU routing, GPU vector math, and LLM generative inference.
 
-### A. AMD Instinct™ MI-Series GPUs & ROCm™ (The Brain)
+### AMD Hardware Optimization
 
-We leverage **AMD ROCm™ (Radeon Open Compute)** to run our local Small Language Models (SLMs - like Llama 3 8B via Ollama) and our PyTorch tensor math.
+1. **AMD Ryzen AI NPU (The Edge):**
+   Handles on-device cognitive load monitoring (<50ms behavioral analysis) without sending video to the cloud, ensuring 100% privacy and low battery usage.
+2. **AMD EPYC™ (The Spine):**
+   The FastAPI backend uses asynchronous I/O and LangGraph for multi-agent workflows. EPYC’s immense multi-core architecture manages concurrent node branching and high-throughput routing.
+3. **AMD Instinct™ MI-Series GPUs & ROCm™ (The Brain):**
+   Uses ROCm (Radeon Open Compute) to run our local Llama 3 models and parallel PyTorch tensor math, guaranteeing real-time Socratic hints and localized model execution.
 
-- **Why it's crucial:** Passing thousands of course parameters into a multi-agent setup requires immense parallel token generation. ROCm allows us to run these Llama models locally and securely without relying on rate-limited, expensive external APIs like OpenAI. Our PyTorch filtering mechanism utilizes the raw matrix multiplication power of the MI-series accelerators to calculate "Skill-ROI" vectors instantly.
+<details open>
+<summary><b>System Design Flowchart</b></summary>
 
-### B. AMD EPYC™ Server Processors (The Spine)
+```mermaid
+graph TD
+    subgraph Edge Layer (Student's Laptop)
+        A[React 18 Frontend UI] --> B[Capture Constraints: Budget, Time, Style]
+        A --> C[Ryzen AI NPU: Confusion Detection]
+    end
 
-Our Python FastAPI backend is heavily asynchronous. We use LangGraph for multi-agent workflows which creates massive concurrent node branching.
+    subgraph API & Orchestration (AMD EPYC Server)
+        D[FastAPI Edge Gateway]
+        E[LangGraph State Machine Orchestrator]
+    end
 
-- **Why it's crucial:** High-core-count **AMD EPYC processors** are built exactly for this type of heavily multi-threaded, concurrent I/O task. While the GPUs handle the token generation, the EPYC CPUs manage the multi-agent graph state routing, the vector database queries, and the telemetry logging concurrently without blocking the event loop.
+    subgraph AI Processing (AMD Instinct ROCm Compute)
+        F[PyTorch Optimization Engine]
+        G[Ollama LLM Instance - Llama 3.1 8B Instruct]
+    end
 
-### C. AMD Ryzen™ AI (The Edge / Client)
+    subgraph Data Persistence
+        H[(SQLite / PostgreSQL)]
+    end
 
-Our hardcore React frontend is highly interactive. We are actively designing the client-side architecture to offload dynamic UI rendering and future telemetry features (like webcam "Focus Tracking" during study sessions) directly to the user's **AMD Ryzen AI NPU**.
+    B -- REST API JSON --> D
+    C -- Behavioral Telemetry --> D
+    D --> E
+    E -->|Matrix Multiply| F
+    E -->|Generative Inference| G
+    E -->|Vector Embeddings| H
+    F -.-> H
+```
 
-- **Why it's crucial:** By pushing edge compute to the NPU, we ensure the "Cyber UI" runs at a flawless 60FPS while keeping the student's laptop battery life intact during long study sessions.
+</details>
 
 ---
 
-## 4. Market Impact & Feasibility
+## 3. Multi-Agent AI Orchestration (LangGraph) 🧠
 
-**Impact:**
+Instead of a single massive LLM prompt (which is prone to hallucination), Bodhi breaks the logic down into deterministic, testable nodes using LangGraph.
 
-- **Financial:** Saves students hundreds of dollars by mathematically preventing them from buying redundant or overpriced material.
-- **Temporal:** Saves hours of "searching" by instantly providing the highest-ROI learning path.
-- **Mental Health:** Reduces the overwhelm and anxiety of the "Tutorial Bubble."
+### Agent Pipeline:
 
-**Feasibility:**
+- **Observer Agent**: Checks inputs and constraints.
+- **Diagnostician Agent**: Validates current capabilities and bottlenecks.
+- **Linguist Agent**: Determines the user's native tongue and ensures culturally appropriate responses.
+- **Socratic Agent (Optimization)**: Ranks paths and generates hints without giving away the direct answer.
+- **Mastery Updater Agent**: Syncs the 3D Knowledge Constellation network.
 
-- The solution is fully scoped and built using established open-source stacks (React, FastAPI, LangGraph, PyTorch).
-- By leveraging **AMD ROCm / Local LLMs**, our operational costs scale horizontally and remain pennies on the dollar compared to relying on proprietary closed-source AI APIs.
-- The unique "Cyberpunk / Telemetry" UI targets Gen-Z developers and tech enthusiasts, creating an immediate, viral brand identity that stands out from generic "friendly blue" EdTech corporate shells.
+<details open>
+<summary><b>LangGraph Workflow Diagram</b></summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> ContextProcessing: User Input (Constraints, Skills)
+
+    ContextProcessing --> CandidateDiscovery: Fetch RAW Educational Candidates
+
+    CandidateDiscovery --> OptimizationVectorSpace: Filter & Math Layer
+
+    state OptimizationVectorSpace {
+        [*] --> DropCandidatesOverBudget
+        DropCandidatesOverBudget --> DropCandidatesOverTimeLimit
+        DropCandidatesOverTimeLimit --> CalculateSkillROITensor
+        CalculateSkillROITensor --> RankByMathematicalFit
+    }
+
+    OptimizationVectorSpace --> DiversityAgent: Top N Ranked Candidates
+
+    note right of DiversityAgent
+        Llama 3 checks if the list
+        is too repetitive (e.g., all videos).
+        Forces inclusion of active Projects.
+    end note
+
+    DiversityAgent --> ExplanationAgent: Diversified List
+
+    note right of ExplanationAgent
+        Generates bespoke,
+        native language Socratic coaching.
+        Explains exact trade-offs.
+    end note
+
+    ExplanationAgent --> [*]: Return JSON Payload to UI
+```
+
+</details>
 
 ---
 
-## Conclusion
+## 4. Market Impact
 
-Skill-Sync fundamentally shifts EdTech from a "Search" problem to a "Deterministic Optimization" problem. By mathematically enforcing user constraints, orchestrating intelligent multi-agent debate, and powering the entire stack via **AMD EPYC + Instinct + ROCm**, we don't just recommend a course; we compute the optimal path to success.
+- **Financial & Temporal**: Saves students hundreds of dollars and hours by mathematically preventing them from buying redundant material.
+- **Mental Health**: Breaks the "Shame Barrier" natively. It detects confusion when students are too embarrassed to ask questions, instantly switching to a supportive, native-language tone.
+
+---
+
+**Tech Stack**: React 18, Tailwind CSS, Framer Motion, Python 3.10+, FastAPI, LangGraph, Ollama (Llama 3.1), PyTorch, SQLAlchemy.
