@@ -35,22 +35,22 @@ Bodhi is a fully decentralized, horizontally scalable system heavily reliant on 
 
 ```mermaid
 graph TD
-    subgraph Edge Layer (Student's Laptop)
+    subgraph Client ["Edge Layer (Student's Laptop)"]
         A[React 18 Frontend UI] --> B[Capture Constraints: Budget, Time, Style]
         A --> C[Ryzen AI NPU: Confusion Detection]
     end
 
-    subgraph API & Orchestration (AMD EPYC Server)
+    subgraph API ["API & Orchestration (AMD EPYC Server)"]
         D[FastAPI Edge Gateway]
         E[LangGraph State Machine Orchestrator]
     end
 
-    subgraph AI Processing (AMD Instinct ROCm Compute)
+    subgraph AI ["AI Processing (AMD Instinct ROCm Compute)"]
         F[PyTorch Optimization Engine]
         G[Ollama LLM Instance - Llama 3.1 8B Instruct]
     end
 
-    subgraph Data Persistence
+    subgraph Data ["Data Persistence"]
         H[(SQLite / PostgreSQL)]
     end
 
